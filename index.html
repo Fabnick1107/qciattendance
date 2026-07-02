@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Timestamp — Team Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2733;
+    --ink-soft:#51606f;
+    --paper:#eeece3;
+    --card:#fbfaf6;
+    --line:#d9d4c6;
+    --amber:#e2933a;
+    --amber-dark:#c67a26;
+    --teal:#2f7a6b;
+    --teal-soft:#e2efec;
+    --coral:#c6543c;
+    --coral-soft:#f6e6e1;
+    --shadow: 0 1px 2px rgba(28,39,51,.06), 0 10px 28px rgba(28,39,51,.10);
+    --radius: 16px;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button{font-family:inherit;}
+  input{font-family:inherit;}
+  #app{min-height:100vh;display:flex;flex-direction:column;}
+  .tabular{font-variant-numeric: tabular-nums;}
+
+  a{color:var(--teal);}
+  :focus-visible{outline:2px solid var(--amber-dark); outline-offset:2px;}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    position:relative;
+    background:var(--ink);
+    color:var(--paper);
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    overflow:hidden;
+  }
+  .topbar::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:5px;
+    background-image: repeating-linear-gradient(115deg, var(--amber) 0 8px, transparent 8px 16px);
+    opacity:.9;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:12px;height:12px;border-radius:3px;background:var(--amber);
+    box-shadow: 0 0 0 3px rgba(226,147,58,.25);
+  }
+  .brand-text{font-family:var(--mono); letter-spacing:.14em; font-size:13px; text-transform:uppercase; font-weight:600;}
+  .who{font-family:var(--mono); font-size:12px; color:#c7cfd6; display:flex; align-items:center; gap:10px;}
+  .who button{
+    background:transparent;border:1px solid #47566640;color:#e7e9ec;
+    padding:6px 10px;border-radius:8px;font-size:11px;letter-spacing:.05em;cursor:pointer;
+    text-transform:uppercase;
+  }
+  .who button:hover{background:#ffffff14;}
+
+  .content{flex:1; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; width:100%;}
+  .wrap{width:100%; max-width:920px;}
+  .wrap-narrow{width:100%; max-width:460px;}
+
+  h1,h2,h3{font-family:var(--sans); margin:0 0 6px;}
+  .eyebrow{
+    font-family:var(--mono); text-transform:uppercase; letter-spacing:.14em; font-size:11px;
+    color:var(--ink-soft); margin-bottom:8px; display:block;
+  }
+  .lede{color:var(--ink-soft); font-size:14.5px; margin:0 0 24px; line-height:1.5;}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:24px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:12px 20px; border-radius:11px; border:1px solid transparent;
+    font-weight:600; font-size:14px; cursor:pointer; transition:transform .08s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--ink); color:var(--paper);}
+  .btn-primary:hover{background:#2a3847;}
+  .btn-amber{background:var(--amber); color:#2a1a04;}
+  .btn-amber:hover{background:var(--amber-dark);}
+  .btn-ghost{background:transparent; color:var(--ink); border-color:var(--line);}
+  .btn-ghost:hover{background:#00000008;}
+  .btn-danger{background:var(--coral-soft); color:var(--coral);}
+  .btn-danger:hover{background:#efd2c8;}
+  .btn-block{width:100%;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+
+  /* ---------- Badge select (login step 1) ---------- */
+  .badge-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px;}
+  .badge{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 12px;
+    display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer;
+    transition:transform .1s ease, box-shadow .1s ease; text-align:center;
+  }
+  .badge:hover{transform:translateY(-2px); box-shadow:var(--shadow);}
+  .avatar{
+    width:52px; height:52px; border-radius:50%; background:var(--ink); color:var(--paper);
+    display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:600; font-size:16px;
+  }
+  .badge.is-manager .avatar{background:var(--amber); color:#2a1a04; box-shadow:0 0 0 3px var(--coral-soft),0 0 0 3px rgba(226,147,58,.2);}
+  .badge-name{font-weight:600; font-size:13.5px;}
+  .badge-id{font-family:var(--mono); font-size:11px; color:var(--ink-soft);}
+  .badge-role{font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--amber-dark);}
+
+  /* ---------- PIN pad ---------- */
+  .pin-header{display:flex; flex-direction:column; align-items:center; margin-bottom:22px;}
+  .pin-dots{display:flex; gap:12px; margin:18px 0 26px;}
+  .pin-dot{width:14px;height:14px;border-radius:50%; border:2px solid var(--ink-soft); background:transparent;}
+  .pin-dot.filled{background:var(--ink); border-color:var(--ink);}
+  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:280px; margin:0 auto;}
+  .key{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    font-family:var(--mono); font-size:20px; font-weight:600; padding:18px 0; cursor:pointer;
+    transition:transform .06s ease, background .1s ease;
+  }
+  .key:active{transform:scale(.94); background:var(--paper);}
+  .key.key-sub{font-size:12px; font-family:var(--sans); color:var(--ink-soft);}
+  .pin-error{color:var(--coral); font-size:13px; text-align:center; margin-top:12px; min-height:18px; font-weight:600;}
+
+  /* ---------- Clock / home ---------- */
+  .clock-card{text-align:center; padding:32px 24px;}
+  .clock-time{font-family:var(--mono); font-size:52px; font-weight:600; letter-spacing:.02em;}
+  .clock-date{font-family:var(--mono); font-size:13px; color:var(--ink-soft); margin-top:4px; text-transform:uppercase; letter-spacing:.08em;}
+
+  .status-row{display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; justify-content:center;}
+  .status-chip{
+    font-family:var(--mono); font-size:12.5px; padding:8px 14px; border-radius:999px;
+    background:var(--paper); border:1px solid var(--line);
+  }
+  .status-chip.in{background:var(--teal-soft); color:var(--teal); border-color:#bcdcd3;}
+  .status-chip.out{background:#e9e6db; color:var(--ink-soft);}
+  .status-chip.late{background:var(--coral-soft); color:var(--coral);}
+
+  .punch-wrap{display:flex; justify-content:center; margin:32px 0 10px;}
+  .punch-btn{
+    width:150px; height:150px; border-radius:50%; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    font-family:var(--mono); font-weight:700; text-transform:uppercase; letter-spacing:.05em; font-size:14px;
+    background:var(--amber); color:#2a1a04; box-shadow:0 10px 30px rgba(226,147,58,.35);
+    transition:transform .1s ease;
+  }
+  .punch-btn.out-mode{background:var(--ink); color:var(--paper); box-shadow:0 10px 30px rgba(28,39,51,.3);}
+  .punch-btn.done{background:#d8d4c6; color:var(--ink-soft); box-shadow:none; cursor:default;}
+  .punch-btn:active:not(.done){transform:scale(.95);}
+  .punch-btn.stamped{animation:stamp .35s ease;}
+  @keyframes stamp{
+    0%{transform:scale(1);}
+    35%{transform:scale(.85);}
+    60%{transform:scale(1.06);}
+    100%{transform:scale(1);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .punch-btn.stamped{animation:none;}
+  }
+  .punch-sub{font-size:9.5px; opacity:.8; letter-spacing:.03em;}
+
+  .today-log{margin-top:26px; text-align:left;}
+  .log-row{display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); font-size:13.5px;}
+  .log-row:first-child{border-top:none;}
+  .log-label{color:var(--ink-soft); font-family:var(--mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.06em;}
+
+  /* ---------- Camera ---------- */
+  .camera-overlay{
+    position:fixed; inset:0; background:#10161d; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:20px;
+  }
+  .camera-overlay video, .camera-overlay canvas{
+    width:100%; max-width:420px; aspect-ratio:4/3; border-radius:18px; object-fit:cover;
+    background:#000; transform:scaleX(-1);
+  }
+  .camera-hint{color:#c7cfd6; font-family:var(--mono); font-size:12px; text-align:center; max-width:340px;}
+  .shutter-row{display:flex; gap:16px; align-items:center;}
+  .shutter{
+    width:70px; height:70px; border-radius:50%; background:#fff; border:5px solid #ffffff55; cursor:pointer;
+  }
+  .shutter:active{transform:scale(.92);}
+  .cam-secondary{background:transparent; border:1px solid #ffffff40; color:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; font-size:13px;}
+  .cam-error{color:#f2b8a8; font-family:var(--mono); font-size:12.5px; text-align:center; max-width:320px;}
+
+  /* ---------- Dashboard ---------- */
+  .dash-tabs{display:flex; gap:6px; margin-bottom:20px; flex-wrap:wrap;}
+  .dash-tab{
+    padding:9px 16px; border-radius:9px; border:1px solid var(--line); background:var(--card);
+    cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft);
+  }
+  .dash-tab.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink-soft); padding:0 10px 10px; border-bottom:1px solid var(--line);
+  }
+  tbody td{padding:12px 10px; border-bottom:1px solid var(--line);}
+  tbody tr{cursor:pointer;}
+  tbody tr:hover{background:#00000006;}
+  tbody tr:last-child td{border-bottom:none;}
+
+  .pill{font-family:var(--mono); font-size:11px; padding:4px 10px; border-radius:999px; display:inline-block;}
+  .pill--in{background:var(--teal-soft); color:var(--teal);}
+  .pill--out{background:#e9e6db; color:var(--ink-soft);}
+  .pill--late{background:var(--coral-soft); color:var(--coral);}
+  .pill--absent{background:transparent; color:#a7a196; border:1px dashed var(--line);}
+
+  .toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px;}
+  .toolbar input[type=date], .toolbar input[type=text]{
+    padding:9px 12px; border-radius:9px; border:1px solid var(--line); background:var(--card); font-size:13px;
+  }
+  .spacer{flex:1;}
+
+  .empty-state{padding:40px 20px; text-align:center; color:var(--ink-soft); font-size:13.5px;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(16,22,29,.55); z-index:60;
+    display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  .modal{
+    background:var(--card); border-radius:18px; max-width:520px; width:100%; padding:26px;
+    max-height:88vh; overflow-y:auto;
+  }
+  .modal-close{float:right; background:transparent; border:none; font-size:18px; cursor:pointer; color:var(--ink-soft);}
+  .photo-pair{display:flex; gap:14px; margin:16px 0;}
+  .photo-block{flex:1; text-align:center;}
+  .photo-block img{width:100%; border-radius:12px; aspect-ratio:4/3; object-fit:cover; background:#e5e2d7; transform:scaleX(-1);}
+  .photo-block .cap{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-top:6px;}
+  .geo-link{font-family:var(--mono); font-size:11.5px;}
+
+  /* ---------- Forms ---------- */
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin-bottom:6px;}
+  .field input, .field select{
+    width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:14px;
+  }
+  .row2{display:flex; gap:12px;}
+  .row2 .field{flex:1;}
+  .hint{font-size:12px; color:var(--ink-soft); margin-top:4px;}
+  .msg{padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:14px;}
+  .msg.err{background:var(--coral-soft); color:var(--coral);}
+  .msg.ok{background:var(--teal-soft); color:var(--teal);}
+
+  .footer-note{
+    text-align:center; color:#9a9384; font-size:11px; font-family:var(--mono); padding:22px 16px 8px;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== CONFIG — fill these in after backend setup ===================== */
+  const CONFIG = {
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz7mntGeYDzU_MTo64us14mZ4bEPB5CiFLq5tiJYavzDtKsqXvhoBJl7LsgNztuzAE/exec"
+",
+    SECRET: "3Cdu3hIian3rV6zHnF4dlHUV_sYBwmaK"
+  };
+  const NEEDS_SETUP = CONFIG.APPS_SCRIPT_URL.indexOf("PASTE_") === 0 || CONFIG.SECRET.indexOf("PASTE_") === 0;
+
+  /* ===================== State ===================== */
+  const state = {
+    employees: [],
+    settings: { shiftStart: "09:30" },
+    loaded: false,
+    loadError: "",
+    currentUser: null,
+    loginStep: "select",     // select | pin
+    selectedEmployee: null,
+    pinInput: "",
+    pinError: "",
+    pinChecking: false,
+    view: "home",            // home | dashboard
+    dashTab: "today",        // today | history | employee | team | settings
+    dashDate: todayStr(),
+    historyEmployeeId: null,
+    detailRecord: null,      // {employee, date, record} shown in modal
+    camera: null,            // {mode:'in'|'out', stream, photo}
+    camError: "",
+    geoStatus: "idle",       // idle | locating | ok | error
+    geoCoords: null,
+    submitting: false,
+    submitError: "",
+    teamMsg: null,
+    onboarding: { name:"", pin:"", pin2:"", err:"", busy:false },
+    search: ""
+  };
+
+  const app = document.getElementById("app");
+  let clockInterval = null;
+
+  /* ===================== Helpers ===================== */
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function timeStr(d){
+    d = d || new Date();
+    let h = d.getHours(), m = String(d.getMinutes()).padStart(2,"0");
+    const ap = h >= 12 ? "PM" : "AM";
+    h = h % 12; if(h===0) h = 12;
+    return h + ":" + m + " " + ap;
+  }
+  function dateLabel(dateStr){
+    const [y,m,d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m-1, d);
+    return dt.toLocaleDateString(undefined, {weekday:"short", month:"short", day:"numeric", year:"numeric"});
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function initials(name){
+    return name.trim().split(/\s+/).map(p=>p[0]).slice(0,2).join("").toUpperCase();
+  }
+  function isLate(timeHHMM_24){
+    return timeHHMM_24 > state.settings.shiftStart;
+  }
+  function to24(d){
+    return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  }
+
+  /* ===================== Backend API layer (Google Apps Script) ===================== */
+  async function apiGet(action, params){
+    const url = new URL(CONFIG.APPS_SCRIPT_URL);
+    url.searchParams.set("action", action);
+    url.searchParams.set("key", CONFIG.SECRET);
+    Object.entries(params||{}).forEach(([k,v])=> url.searchParams.set(k, v));
+    const res = await fetch(url.toString());
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error || "Request failed");
+    return json.data;
+  }
+  async function apiPost(action, payload){
+    const body = JSON.stringify(Object.assign({ action, key: CONFIG.SECRET }, payload||{}));
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // avoids CORS preflight against Apps Script
+      body
+    });
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error || "Request failed");
+    return json.data;
+  }
+
+  async function loadAll(){
+    if(NEEDS_SETUP){ state.loaded = true; render(); return; }
+    try{
+      const data = await apiGet("bootstrap", {});
+      state.employees = data.employees || [];
+      state.settings = data.settings || { shiftStart:"09:30" };
+      state.loadError = "";
+    }catch(e){
+      state.loadError = "Couldn't reach the backend. Check your internet connection, or that the Apps Script URL in CONFIG is correct and deployed. (" + e.message + ")";
+    }
+    state.loaded = true;
+    render();
+  }
+
+  /* ===================== Render root ===================== */
+  function render(){
+    if(!state.loaded){
+      app.innerHTML = `<div class="content"><div class="wrap-narrow card" style="text-align:center;">
+        <span class="eyebrow">Loading</span><h2>Getting things ready…</h2></div></div>`;
+      return;
+    }
+    if(NEEDS_SETUP){
+      app.innerHTML = renderSetupGate();
+      return;
+    }
+    if(state.loadError){
+      app.innerHTML = `${renderTopbar()}<div class="content"><div class="wrap-narrow card">
+        <span class="eyebrow">Connection problem</span>
+        <h2>Can't load your team</h2>
+        <p class="lede">${escapeHtml(state.loadError)}</p>
+        <button class="btn btn-amber" id="retry-load">Try again</button>
+      </div></div>`;
+      const btn = document.getElementById("retry-load");
+      if(btn) btn.addEventListener("click", ()=>{ state.loaded=false; render(); loadAll(); });
+      return;
+    }
+
+    let body = "";
+    if(state.employees.length === 0){
+      body = renderOnboarding();
+    } else if(!state.currentUser){
+      body = state.loginStep === "select" ? renderBadgeSelect() : renderPinPad();
+    } else if(state.view === "dashboard" && state.currentUser.role === "manager"){
+      body = renderDashboard();
+    } else {
+      body = renderHome();
+    }
+    app.innerHTML = `
+      ${renderTopbar()}
+      <div class="content"><div class="wrap">${body}</div></div>
+      <div class="footer-note">Team-internal tool · photos and records are stored in your connected Google Drive</div>
+    `;
+    attachHandlers();
+    if(state.camera){ renderCameraOverlay(); startCameraStreamIfNeeded(); }
+    if(state.detailRecord){ renderDetailModal(); }
+    startClockTicker();
+  }
+
+  function renderSetupGate(){
+    return `<div class="content"><div class="wrap-narrow card">
+      <span class="eyebrow">One-time setup</span>
+      <h2>Backend not connected yet</h2>
+      <p class="lede">This app needs a Google Apps Script backend URL and secret key pasted into the CONFIG section near the top of this file's &lt;script&gt; tag, then re-saved. Follow the setup guide provided alongside this file, then reload the page.</p>
+    </div></div>`;
+  }
+
+  function renderTopbar(){
+    let who = "";
+    if(state.currentUser){
+      who = `<div class="who">
+        <span>${escapeHtml(state.currentUser.name)} · ${escapeHtml(state.currentUser.id)}</span>
+        ${state.currentUser.role==="manager" ? `<button data-act="toggle-view">${state.view==="dashboard"?"My Day":"Dashboard"}</button>` : ""}
+        <button data-act="logout">Log out</button>
+      </div>`;
+    }
+    return `<div class="topbar">
+      <div class="brand"><div class="brand-mark"></div><div class="brand-text">Timestamp</div></div>
+      ${who}
+    </div>`;
+  }
+
+  /* ===================== Onboarding ===================== */
+  function renderOnboarding(){
+    const o = state.onboarding;
+    return `<div class="wrap-narrow card">
+      <span class="eyebrow">Set up</span>
+      <h2>Create the manager account</h2>
+      <p class="lede">No team is set up yet. Create the first manager login, then add employees from the dashboard.</p>
+      ${o.err ? `<div class="msg err">${escapeHtml(o.err)}</div>` : ""}
+      <div class="field"><label>Full name</label><input id="ob-name" type="text" value="${escapeHtml(o.name)}" placeholder="e.g. Priya Shah"></div>
+      <div class="row2">
+        <div class="field"><label>4-digit PIN</label><input id="ob-pin" type="password" inputmode="numeric" maxlength="4" value="${escapeHtml(o.pin)}"></div>
+        <div class="field"><label>Confirm PIN</label><input id="ob-pin2" type="password" inputmode="numeric" maxlength="4" value="${escapeHtml(o.pin2)}"></div>
+      </div>
+      <button class="btn btn-amber btn-block" data-act="create-manager" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Create manager account'}</button>
+    </div>`;
+  }
+
+  /* ===================== Badge select ===================== */
+  function renderBadgeSelect(){
+    const tiles = state.employees.map(e => `
+      <div class="badge ${e.role==='manager'?'is-manager':''}" data-act="pick-employee" data-id="${escapeHtml(e.id)}">
+        <div class="avatar">${escapeHtml(initials(e.name))}</div>
+        <div class="badge-name">${escapeHtml(e.name)}</div>
+        <div class="badge-id">${escapeHtml(e.id)}</div>
+        ${e.role==='manager' ? `<div class="badge-role">Manager</div>` : ""}
+      </div>`).join("");
+    return `<div>
+      <span class="eyebrow">Sign in</span>
+      <h2>Who's punching in?</h2>
+      <p class="lede">Tap your badge, then enter your PIN.</p>
+      <div class="badge-grid">${tiles}</div>
+    </div>`;
+  }
+
+  /* ===================== PIN pad ===================== */
+  function renderPinPad(){
+    const emp = state.selectedEmployee;
+    const dots = [0,1,2,3].map(i => `<div class="pin-dot ${i < state.pinInput.length ? 'filled':''}"></div>`).join("");
+    const keys = ["1","2","3","4","5","6","7","8","9","","0","del"];
+    const keyHtml = keys.map(k=>{
+      if(k==="") return `<div></div>`;
+      if(k==="del") return `<button class="key key-sub" data-act="pin-del">Delete</button>`;
+      return `<button class="key" data-act="pin-digit" data-digit="${k}">${k}</button>`;
+    }).join("");
+    return `<div class="wrap-narrow">
+      <div class="pin-header">
+        <span class="eyebrow">Enter PIN</span>
+        <div class="avatar" style="width:64px;height:64px;font-size:20px;">${escapeHtml(initials(emp.name))}</div>
+        <h3 style="margin-top:10px;">${escapeHtml(emp.name)}</h3>
+        <div class="pin-dots">${dots}</div>
+      </div>
+      <div class="keypad">${keyHtml}</div>
+      <div class="pin-error">${state.pinChecking ? "Checking…" : escapeHtml(state.pinError)}</div>
+      <div style="text-align:center; margin-top:18px;">
+        <button class="btn btn-ghost" data-act="pin-back">← Back to badges</button>
+      </div>
+    </div>`;
+  }
+
+  /* ===================== Employee Home ===================== */
+  function renderHome(){
+    const emp = state.currentUser;
+    const now = new Date();
+    renderHomeAsync();
+    return `<div id="home-slot" class="wrap-narrow">
+      <div class="card clock-card">
+        <span class="eyebrow">${escapeHtml(emp.name)}</span>
+        <div class="clock-time tabular" id="live-clock">${timeStr(now)}</div>
+        <div class="clock-date">${dateLabel(todayStr())}</div>
+        <div id="home-body"><div class="empty-state">Loading today's status…</div></div>
+      </div>
+    </div>`;
+  }
+
+  async function renderHomeAsync(){
+    const emp = state.currentUser;
+    const slot0 = document.getElementById("home-body");
+    if(!slot0) return;
+    let rec = null, loadErr = "";
+    try{
+      rec = await apiGet("getAttendanceRecord", { employeeId: emp.id, date: todayStr() });
+    }catch(e){ loadErr = e.message; }
+    const slot = document.getElementById("home-body");
+    if(!slot) return; // view changed already
+
+    if(loadErr){
+      slot.innerHTML = `<div class="msg err">Couldn't load today's status. ${escapeHtml(loadErr)}</div>
+        <button class="btn btn-ghost btn-block" id="home-retry">Retry</button>`;
+      const b = document.getElementById("home-retry");
+      if(b) b.addEventListener("click", renderHomeAsync);
+      return;
+    }
+
+    let statusChips = "";
+    let punchLabel = "Punch In";
+    let punchMode = "in";
+    let punchDisabled = false;
+    let punchClass = "";
+
+    if(!rec || !rec.clockIn){
+      statusChips = `<div class="status-chip out">Not clocked in</div>`;
+    } else if(rec.clockIn && !rec.clockOut){
+      const late = isLate(rec.clockIn.time24);
+      statusChips = `<div class="status-chip in">Clocked in at ${escapeHtml(rec.clockIn.time)}</div>${late?'<div class="status-chip late">Late</div>':''}`;
+      punchLabel = "Punch Out"; punchMode = "out"; punchClass = "out-mode";
+    } else {
+      statusChips = `<div class="status-chip out">Day complete</div>`;
+      punchDisabled = true;
+    }
+
+    let log = "";
+    if(rec && (rec.clockIn || rec.clockOut)){
+      log = `<div class="today-log">
+        ${rec.clockIn ? `<div class="log-row"><span class="log-label">Clock in</span><span>${escapeHtml(rec.clockIn.time)}</span></div>`:""}
+        ${rec.clockOut ? `<div class="log-row"><span class="log-label">Clock out</span><span>${escapeHtml(rec.clockOut.time)}</span></div>`:""}
+      </div>`;
+    }
+
+    slot.innerHTML = `
+      <div class="status-row">${statusChips}</div>
+      <div class="punch-wrap">
+        <button class="punch-btn ${punchClass} ${punchDisabled?'done':''}" ${punchDisabled?'disabled':''} data-act="open-camera" data-mode="${punchMode}">
+          <span>${punchDisabled ? "All done" : punchLabel}</span>
+          <span class="punch-sub">${punchDisabled ? "See you tomorrow" : "Tap to capture selfie"}</span>
+        </button>
+      </div>
+      ${log}
+    `;
+    attachHandlers();
+  }
+
+  function startClockTicker(){
+    if(clockInterval) clearInterval(clockInterval);
+    clockInterval = setInterval(()=>{
+      const el = document.getElementById("live-clock");
+      if(el) el.textContent = timeStr(new Date());
+    }, 1000);
+  }
+
+  /* ===================== Camera capture ===================== */
+  function renderCameraOverlay(){
+    const cam = state.camera;
+    let overlay = document.getElementById("camera-overlay-el");
+    if(!overlay){
+      overlay = document.createElement("div");
+      overlay.className = "camera-overlay";
+      overlay.id = "camera-overlay-el";
+      document.body.appendChild(overlay);
+    }
+    if(cam.photo){
+      overlay.innerHTML = `
+        <img src="${cam.photo}" style="width:100%;max-width:420px;aspect-ratio:4/3;border-radius:18px;object-fit:cover;transform:scaleX(-1);">
+        <div class="camera-hint">${geoHintText()}</div>
+        ${state.submitError ? `<div class="cam-error">${escapeHtml(state.submitError)}</div>` : ""}
+        <div class="shutter-row">
+          <button class="cam-secondary" data-act="retake">Retake</button>
+          <button class="btn btn-amber" data-act="confirm-punch" ${state.submitting || state.geoStatus==='locating' ? 'disabled':''}>
+            ${state.submitting ? "Saving…" : "Confirm " + (cam.mode==='in'?'punch in':'punch out')}
+          </button>
+        </div>
+        ${state.geoStatus==='error' ? `<button class="cam-secondary" data-act="retry-geo">Retry location</button>`:""}
+      `;
+    } else {
+      overlay.innerHTML = `
+        <video id="cam-video" autoplay playsinline muted></video>
+        <div class="camera-hint">${state.camError ? '' : "Center your face and tap the shutter."}</div>
+        ${state.camError ? `<div class="cam-error">${escapeHtml(state.camError)}</div>`:""}
+        <div class="shutter-row">
+          <button class="cam-secondary" data-act="close-camera">Cancel</button>
+          ${!state.camError ? `<button class="shutter" data-act="capture-photo"></button>` : `<button class="btn btn-amber" data-act="retry-camera">Try again</button>`}
+        </div>
+      `;
+    }
+    attachHandlers();
+  }
+
+  function geoHintText(){
+    if(state.geoStatus==="locating") return "Locating you…";
+    if(state.geoStatus==="ok" && state.geoCoords) return `Location captured · ${state.geoCoords.lat.toFixed(4)}, ${state.geoCoords.lng.toFixed(4)}`;
+    if(state.geoStatus==="error") return "Couldn't get your location. Location access is required to punch in/out.";
+    return "";
+  }
+
+  async function startCameraStreamIfNeeded(){
+    const cam = state.camera;
+    if(!cam || cam.photo || cam.stream) return;
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio:false });
+      cam.stream = stream;
+      const video = document.getElementById("cam-video");
+      if(video){ video.srcObject = stream; }
+      state.camError = "";
+    }catch(e){
+      state.camError = "Camera access was blocked or unavailable. Please allow camera permission and try again.";
+      renderCameraOverlay();
+    }
+    requestGeo();
+  }
+
+  function requestGeo(){
+    state.geoStatus = "locating";
+    if(!navigator.geolocation){
+      state.geoStatus = "error"; renderCameraOverlay(); return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        state.geoCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        state.geoStatus = "ok";
+        renderCameraOverlay();
+      },
+      err => {
+        state.geoStatus = "error";
+        renderCameraOverlay();
+      },
+      { enableHighAccuracy:true, timeout:12000, maximumAge:0 }
+    );
+  }
+
+  function stopCameraStream(){
+    if(state.camera && state.camera.stream){
+      state.camera.stream.getTracks().forEach(t=>t.stop());
+    }
+  }
+
+  function capturePhoto(){
+    const video = document.getElementById("cam-video");
+    if(!video) return;
+    const canvas = document.createElement("canvas");
+    const targetW = 480, targetH = 360;
+    canvas.width = targetW; canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    const vw = video.videoWidth || targetW, vh = video.videoHeight || targetH;
+    const scale = Math.max(targetW/vw, targetH/vh);
+    const sw = targetW/scale, sh = targetH/scale;
+    const sx = (vw - sw)/2, sy = (vh - sh)/2;
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+    state.camera.photo = canvas.toDataURL("image/jpeg", 0.6);
+    stopCameraStream();
+    state.camera.stream = null;
+    renderCameraOverlay();
+  }
+
+  async function confirmPunch(){
+    if(state.submitting) return;
+    state.submitting = true; state.submitError = ""; renderCameraOverlay();
+    const emp = state.currentUser;
+    const mode = state.camera.mode;
+    const now = new Date();
+    try{
+      await apiPost("punch", {
+        employeeId: emp.id,
+        date: todayStr(),
+        mode: mode,
+        time: timeStr(now),
+        time24: to24(now),
+        timestamp: now.toISOString(),
+        lat: state.geoCoords ? state.geoCoords.lat : "",
+        lng: state.geoCoords ? state.geoCoords.lng : "",
+        photoBase64: state.camera.photo
+      });
+      state.submitting = false;
+      closeCameraOverlay();
+      render();
+    }catch(e){
+      state.submitting = false;
+      state.submitError = "Couldn't save your punch. " + e.message;
+      renderCameraOverlay();
+    }
+  }
+
+  function closeCameraOverlay(){
+    stopCameraStream();
+    state.camera = null;
+    state.camError = "";
+    state.submitError = "";
+    state.geoStatus = "idle";
+    state.geoCoords = null;
+    const el = document.getElementById("camera-overlay-el");
+    if(el) el.remove();
+  }
+
+  /* ===================== Manager Dashboard ===================== */
+  function renderDashboard(){
+    const tabs = [["today","Today"],["history","History"],["team","Team"],["settings","Settings"]];
+    const tabHtml = tabs.map(([id,label])=>
+      `<div class="dash-tab ${state.dashTab===id?'active':''}" data-act="dash-tab" data-tab="${id}">${label}</div>`
+    ).join("");
+    let body = `<div id="dash-body"><div class="empty-state">Loading…</div></div>`;
+    if(state.dashTab==="team") body = renderTeamTab();
+    else if(state.dashTab==="settings") body = renderSettingsTab();
+
+    setTimeout(()=>{
+      if(state.dashTab==="today") loadTodayTab();
+      else if(state.dashTab==="history") loadHistoryTab();
+      else if(state.dashTab==="employee") loadEmployeeTab();
+    }, 0);
+
+    return `<div>
+      <span class="eyebrow">Manager dashboard</span>
+      <h2>Team attendance</h2>
+      <div class="dash-tabs">${tabHtml}</div>
+      ${body}
+    </div>`;
+  }
+
+  function statusPillFor(rec){
+    if(!rec) return `<span class="pill pill--absent">No record</span>`;
+    if(rec.clockIn && rec.clockOut) return `<span class="pill pill--out">Out at ${escapeHtml(rec.clockOut.time)}</span>`;
+    if(rec.clockIn){
+      const late = isLate(rec.clockIn.time24);
+      return `<span class="pill ${late?'pill--late':'pill--in'}">${late?'Late — ':''}In at ${escapeHtml(rec.clockIn.time)}</span>`;
+    }
+    return `<span class="pill pill--absent">Not clocked in</span>`;
+  }
+
+  async function loadTodayTab(){
+    const slot = document.getElementById("dash-body");
+    if(!slot) return;
+    let records = {};
+    try{ records = await apiGet("getAttendanceForDate", { date: state.dashDate }); }
+    catch(e){ slot.innerHTML = `<div class="msg err">Couldn't load attendance. ${escapeHtml(e.message)}</div>`; return; }
+    const q = state.search.trim().toLowerCase();
+    const emps = state.employees.filter(e => !q || e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q));
+
+    const rows = emps.map(e=>{
+      const rec = records[e.id];
+      return `<tr data-act="open-detail" data-emp="${escapeHtml(e.id)}" data-date="${state.dashDate}">
+        <td>${escapeHtml(e.name)}${e.role==='manager'?' <span class="pill pill--absent" style="margin-left:4px;">Manager</span>':''}</td>
+        <td class="tabular">${escapeHtml(e.id)}</td>
+        <td>${statusPillFor(rec)}</td>
+      </tr>`;
+    }).join("");
+
+    slot.innerHTML = `
+      <div class="toolbar">
+        <input type="date" value="${state.dashDate}" data-act="set-date">
+        <input type="text" placeholder="Search name or ID" value="${escapeHtml(state.search)}" data-act="set-search">
+        <div class="spacer"></div>
+      </div>
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead><tr><th>Employee</th><th>ID</th><th>Status — ${dateLabel(state.dashDate)}</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="3" class="empty-state">No employees match your search.</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+    attachHandlers();
+  }
+
+  async function loadHistoryTab(){
+    const slot = document.getElementById("dash-body");
+    if(!slot) return;
+    let records = {};
+    try{ records = await apiGet("getAttendanceForDate", { date: state.dashDate }); }
+    catch(e){ slot.innerHTML = `<div class="msg err">Couldn't load attendance. ${escapeHtml(e.message)}</div>`; return; }
+    const rows = state.employees.map(e=>{
+      const rec = records[e.id];
+      return `<tr data-act="open-detail" data-emp="${escapeHtml(e.id)}" data-date="${state.dashDate}">
+        <td>${escapeHtml(e.name)}</td>
+        <td class="tabular">${escapeHtml(e.id)}</td>
+        <td>${statusPillFor(rec)}</td>
+      </tr>`;
+    }).join("");
+    slot.innerHTML = `
+      <div class="toolbar">
+        <input type="date" value="${state.dashDate}" data-act="set-date">
+        <div class="spacer"></div>
+      </div>
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead><tr><th>Employee</th><th>ID</th><th>Status — ${dateLabel(state.dashDate)}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px;">Tip: pick any date to see that day's punches. Click a row for photo + location detail.</p>
+    `;
+    attachHandlers();
+  }
+
+  async function loadEmployeeTab(){
+    const slot = document.getElementById("dash-body");
+    if(!slot) return;
+    const emp = state.employees.find(e=>e.id===state.historyEmployeeId);
+    if(!emp){ state.dashTab="today"; render(); return; }
+    let history = [];
+    try{ history = await apiGet("getEmployeeHistory", { employeeId: emp.id }); }
+    catch(e){ slot.innerHTML = `<div class="msg err">Couldn't load history. ${escapeHtml(e.message)}</div>`; return; }
+    const rows = history.map(rec => `
+      <tr data-act="open-detail" data-emp="${escapeHtml(emp.id)}" data-date="${rec.date}">
+        <td>${dateLabel(rec.date)}</td>
+        <td>${rec.clockIn ? escapeHtml(rec.clockIn.time) : "—"}</td>
+        <td>${rec.clockOut ? escapeHtml(rec.clockOut.time) : "—"}</td>
+        <td>${statusPillFor(rec)}</td>
+      </tr>`).join("");
+    slot.innerHTML = `
+      <div class="toolbar">
+        <button class="btn btn-ghost" data-act="dash-tab" data-tab="today">← All employees</button>
+        <div class="spacer"></div>
+      </div>
+      <h3>${escapeHtml(emp.name)} <span class="badge-id">${escapeHtml(emp.id)}</span></h3>
+      <div class="card" style="padding:0; overflow-x:auto; margin-top:10px;">
+        <table>
+          <thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="4" class="empty-state">No attendance history yet.</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+    attachHandlers();
+  }
+
+  function renderTeamTab(){
+    const rows = state.employees.map(e => `
+      <tr>
+        <td>${escapeHtml(e.name)}</td>
+        <td class="tabular">${escapeHtml(e.id)}</td>
+        <td>${e.role==='manager' ? '<span class="pill pill--late">Manager</span>' : '<span class="pill pill--absent">Employee</span>'}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" data-act="view-history" data-id="${escapeHtml(e.id)}">History</button>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" data-act="reset-pin" data-id="${escapeHtml(e.id)}">Reset PIN</button>
+          <button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" data-act="remove-emp" data-id="${escapeHtml(e.id)}">Remove</button>
+        </td>
+      </tr>`).join("");
+
+    return `
+      ${state.teamMsg ? `<div class="msg ${state.teamMsg.ok?'ok':'err'}">${escapeHtml(state.teamMsg.text)}</div>` : ""}
+      <div class="card" style="margin-bottom:20px;">
+        <h3>Add employee</h3>
+        <div class="row2">
+          <div class="field"><label>Full name</label><input id="new-emp-name" type="text" placeholder="e.g. Arjun Mehta"></div>
+          <div class="field"><label>4-digit PIN</label><input id="new-emp-pin" type="password" inputmode="numeric" maxlength="4"></div>
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <select id="new-emp-role"><option value="employee">Employee</option><option value="manager">Manager</option></select>
+        </div>
+        <button class="btn btn-amber" data-act="add-emp">Add to team</button>
+        <p class="hint">Employee IDs are assigned automatically (EMP001, EMP002…).</p>
+      </div>
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead><tr><th>Name</th><th>ID</th><th>Role</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderSettingsTab(){
+    return `<div class="card" style="max-width:400px;">
+      <h3>Shift settings</h3>
+      <div class="field">
+        <label>Shift start time (punches after this are flagged "Late")</label>
+        <input id="shift-start" type="time" value="${state.settings.shiftStart}">
+      </div>
+      <button class="btn btn-amber" data-act="save-settings">Save</button>
+    </div>`;
+  }
+
+  /* ===================== Detail modal ===================== */
+  function renderDetailModal(){
+    let overlay = document.getElementById("detail-modal-el");
+    if(!overlay){
+      overlay = document.createElement("div");
+      overlay.className = "modal-overlay";
+      overlay.id = "detail-modal-el";
+      document.body.appendChild(overlay);
+    }
+    const d = state.detailRecord;
+    if(d.loading){
+      overlay.innerHTML = `<div class="modal"><div class="empty-state">Loading…</div></div>`;
+      attachHandlers();
+      return;
+    }
+    if(d.error){
+      overlay.innerHTML = `<div class="modal"><button class="modal-close" data-act="close-detail">✕</button><div class="msg err">${escapeHtml(d.error)}</div></div>`;
+      attachHandlers();
+      return;
+    }
+    const rec = d.record;
+    const emp = state.employees.find(e=>e.id===d.employeeId);
+    function block(entry,label){
+      if(!entry) return `<div class="photo-block"><div style="aspect-ratio:4/3;background:#e5e2d7;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#a7a196;font-size:12px;">No punch</div><div class="cap">${label}</div></div>`;
+      const mapUrl = (entry.lat!=null && entry.lat!=="" && entry.lng!=null && entry.lng!=="") ? `https://www.google.com/maps?q=${entry.lat},${entry.lng}` : null;
+      return `<div class="photo-block">
+        <img src="${entry.photo}">
+        <div class="cap">${label} · ${escapeHtml(entry.time)}</div>
+        ${mapUrl ? `<a class="geo-link" href="${mapUrl}" target="_blank" rel="noopener">View location ↗</a>` : `<span class="geo-link">No location</span>`}
+        ${entry.driveUrl ? `<div><a class="geo-link" href="${entry.driveUrl}" target="_blank" rel="noopener">Open in Drive ↗</a></div>` : ""}
+      </div>`;
+    }
+    overlay.innerHTML = `<div class="modal">
+      <button class="modal-close" data-act="close-detail">✕</button>
+      <span class="eyebrow">${emp ? escapeHtml(emp.name) : ""}</span>
+      <h3>${dateLabel(d.date)}</h3>
+      <div class="photo-pair">
+        ${block(rec && rec.clockIn, "Clock in")}
+        ${block(rec && rec.clockOut, "Clock out")}
+      </div>
+    </div>`;
+    attachHandlers();
+  }
+
+  /* ===================== Event wiring ===================== */
+  function attachHandlers(){
+    document.querySelectorAll("[data-act]").forEach(el=>{
+      if(el._wired) return;
+      el._wired = true;
+      const act = el.getAttribute("data-act");
+
+      if(act === "create-manager") el.addEventListener("click", onCreateManager);
+      else if(act === "pick-employee") el.addEventListener("click", ()=>{
+        state.selectedEmployee = state.employees.find(e=>e.id===el.getAttribute("data-id"));
+        state.loginStep = "pin"; state.pinInput=""; state.pinError=""; render();
+      });
+      else if(act === "pin-back") el.addEventListener("click", ()=>{ state.loginStep="select"; state.selectedEmployee=null; render(); });
+      else if(act === "pin-digit") el.addEventListener("click", ()=> onPinDigit(el.getAttribute("data-digit")));
+      else if(act === "pin-del") el.addEventListener("click", ()=>{ state.pinInput = state.pinInput.slice(0,-1); render(); });
+      else if(act === "logout") el.addEventListener("click", ()=>{
+        state.currentUser=null; state.loginStep="select"; state.selectedEmployee=null; state.pinInput=""; state.view="home"; render();
+      });
+      else if(act === "toggle-view") el.addEventListener("click", ()=>{
+        state.view = state.view==="dashboard" ? "home" : "dashboard"; state.dashTab="today"; render();
+      });
+      else if(act === "open-camera") el.addEventListener("click", ()=>{
+        state.camera = { mode: el.getAttribute("data-mode"), stream:null, photo:null };
+        state.camError=""; state.submitError=""; state.geoStatus="idle"; state.geoCoords=null;
+        render();
+      });
+      else if(act === "close-camera") el.addEventListener("click", ()=>{ closeCameraOverlay(); render(); });
+      else if(act === "capture-photo") el.addEventListener("click", capturePhoto);
+      else if(act === "retake") el.addEventListener("click", ()=>{ state.camera.photo=null; state.submitError=""; renderCameraOverlay(); startCameraStreamIfNeeded(); });
+      else if(act === "confirm-punch") el.addEventListener("click", confirmPunch);
+      else if(act === "retry-camera") el.addEventListener("click", ()=>{ state.camError=""; renderCameraOverlay(); startCameraStreamIfNeeded(); });
+      else if(act === "retry-geo") el.addEventListener("click", requestGeo);
+      else if(act === "dash-tab") el.addEventListener("click", ()=>{ state.dashTab = el.getAttribute("data-tab"); render(); });
+      else if(act === "set-date") el.addEventListener("change", ()=>{ state.dashDate = el.value; loadTodayTabOrHistory(); });
+      else if(act === "set-search") el.addEventListener("input", ()=>{ state.search = el.value; loadTodayTab(); });
+      else if(act === "open-detail") el.addEventListener("click", ()=> openDetail(el.getAttribute("data-emp"), el.getAttribute("data-date")));
+      else if(act === "close-detail") el.addEventListener("click", ()=>{ state.detailRecord=null; const m=document.getElementById("detail-modal-el"); if(m) m.remove(); });
+      else if(act === "view-history") el.addEventListener("click", ()=>{ state.historyEmployeeId = el.getAttribute("data-id"); state.dashTab="employee"; render(); });
+      else if(act === "reset-pin") el.addEventListener("click", ()=> onResetPin(el.getAttribute("data-id")));
+      else if(act === "remove-emp") el.addEventListener("click", ()=> onRemoveEmp(el.getAttribute("data-id")));
+      else if(act === "add-emp") el.addEventListener("click", onAddEmployee);
+      else if(act === "save-settings") el.addEventListener("click", onSaveSettings);
+    });
+    const modalBg = document.getElementById("detail-modal-el");
+    if(modalBg && !modalBg._bgWired){
+      modalBg._bgWired = true;
+      modalBg.addEventListener("click", (ev)=>{
+        if(ev.target === modalBg){ state.detailRecord=null; modalBg.remove(); }
+      });
+    }
+  }
+
+  function loadTodayTabOrHistory(){
+    if(state.dashTab==="today") loadTodayTab();
+    else if(state.dashTab==="history") loadHistoryTab();
+  }
+
+  async function openDetail(empId, date){
+    state.detailRecord = { loading:true, employeeId: empId, date };
+    renderDetailModal();
+    try{
+      const rec = await apiGet("getAttendanceRecord", { employeeId: empId, date });
+      state.detailRecord = { loading:false, employeeId: empId, date, record: rec };
+    }catch(e){
+      state.detailRecord = { loading:false, employeeId: empId, date, error: "Couldn't load this record. " + e.message };
+    }
+    renderDetailModal();
+  }
+
+  async function onPinDigit(d){
+    if(state.pinInput.length >= 4 || state.pinChecking) return;
+    state.pinInput += d;
+    state.pinError = "";
+    if(state.pinInput.length === 4){
+      state.pinChecking = true; render();
+      try{
+        const user = await apiPost("login", { employeeId: state.selectedEmployee.id, pin: state.pinInput });
+        state.currentUser = user;
+        state.view = "home";
+        state.loginStep = "select";
+        state.selectedEmployee = null;
+        state.pinInput = "";
+        state.pinChecking = false;
+        render();
+      }catch(e){
+        state.pinChecking = false;
+        state.pinError = "Incorrect PIN. Try again.";
+        state.pinInput = "";
+        render();
+      }
+      return;
+    }
+    render();
+  }
+
+  async function onCreateManager(){
+    const name = document.getElementById("ob-name").value.trim();
+    const pin = document.getElementById("ob-pin").value.trim();
+    const pin2 = document.getElementById("ob-pin2").value.trim();
+    if(!name){ state.onboarding.err = "Enter your name."; render(); return; }
+    if(!/^\d{4}$/.test(pin)){ state.onboarding.err = "PIN must be exactly 4 digits."; render(); return; }
+    if(pin !== pin2){ state.onboarding.err = "PINs don't match."; render(); return; }
+    state.onboarding.busy = true; state.onboarding.err = ""; render();
+    try{
+      const data = await apiPost("createManager", { name, pin });
+      state.employees = data.employees || [];
+      state.settings = data.settings || state.settings;
+      state.onboarding = { name:"",pin:"",pin2:"",err:"", busy:false };
+    }catch(e){
+      state.onboarding.busy = false;
+      state.onboarding.err = "Couldn't create the account. " + e.message;
+    }
+    render();
+  }
+
+  async function onAddEmployee(){
+    const name = document.getElementById("new-emp-name").value.trim();
+    const pin = document.getElementById("new-emp-pin").value.trim();
+    const role = document.getElementById("new-emp-role").value;
+    if(!name){ state.teamMsg={ok:false,text:"Enter a name."}; render(); return; }
+    if(!/^\d{4}$/.test(pin)){ state.teamMsg={ok:false,text:"PIN must be exactly 4 digits."}; render(); return; }
+    try{
+      const emp = await apiPost("addEmployee", { name, pin, role });
+      state.employees.push(emp);
+      state.teamMsg = {ok:true, text:`${name} added as ${emp.id}.`};
+    }catch(e){
+      state.teamMsg = {ok:false, text:"Couldn't add employee. " + e.message};
+    }
+    render();
+  }
+
+  async function onResetPin(id){
+    const newPin = prompt("Enter a new 4-digit PIN for this employee:");
+    if(newPin===null) return;
+    if(!/^\d{4}$/.test(newPin)){ state.teamMsg={ok:false,text:"PIN must be exactly 4 digits."}; render(); return; }
+    const emp = state.employees.find(e=>e.id===id);
+    try{
+      await apiPost("resetPin", { employeeId:id, newPin });
+      state.teamMsg={ok:true,text:`PIN reset for ${emp ? emp.name : id}.`};
+    }catch(e){
+      state.teamMsg={ok:false,text:"Couldn't reset PIN. " + e.message};
+    }
+    render();
+  }
+
+  async function onRemoveEmp(id){
+    const emp = state.employees.find(e=>e.id===id);
+    if(!emp) return;
+    if(!confirm(`Remove ${emp.name} from the team? Their past attendance records will be kept.`)) return;
+    try{
+      await apiPost("removeEmployee", { employeeId:id });
+      state.employees = state.employees.filter(e=>e.id!==id);
+      state.teamMsg = {ok:true, text:`${emp.name} removed.`};
+    }catch(e){
+      state.teamMsg = {ok:false, text:"Couldn't remove employee. " + e.message};
+    }
+    render();
+  }
+
+  async function onSaveSettings(){
+    const val = document.getElementById("shift-start").value;
+    if(!val) return;
+    try{
+      await apiPost("saveSettings", { shiftStart: val });
+      state.settings.shiftStart = val;
+      state.teamMsg={ok:true,text:"Settings saved."};
+    }catch(e){
+      state.teamMsg={ok:false,text:"Couldn't save settings. " + e.message};
+    }
+    render();
+  }
+
+  /* ===================== Init ===================== */
+  loadAll();
+})();
+</script>
+</body>
+</html>
